@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belajar Membaca Ceria - Kelas 2 SD</title>
+    <!-- Menggunakan Tailwind CSS untuk styling yang modern dan responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Menggunakan font Nunito dan Fredoka dari Google Fonts agar ramah anak -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #fef3c7 100%);
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+        }
+        h1, h2, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Animasi tombol kartu abjad */
+        .letter-card {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.12);
+        }
+        .letter-card:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 10px 0 rgba(0, 0, 0, 0.12);
+        }
+        .letter-card:active, .letter-card.active-card {
+            transform: translateY(4px) scale(0.97);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+        }
+        /* Animasi muncul pada panel tampilan utama */
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0.5; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="p-3 sm:p-6 flex flex-col items-center">
+
+    <!-- Header Aplikasi -->
+    <header class="w-full max-w-4xl text-center mb-6">
+        <div class="inline-block bg-white/80 backdrop-blur-sm px-6 py-3 rounded-full shadow-sm border-2 border-white mb-2">
+            <h1 class="text-2xl sm:text-4xl font-bold text-blue-600 tracking-wide">
+                🎓 Rangkai & Baca Kata
+            </h1>
+        </div>
+        <p class="text-slate-600 font-bold text-sm sm:text-base">
+            Kelas 2 SD • Klik huruf-hurufnya untuk menggabungkan kata dan dengarkan suaranya!
+        </p>
+    </header>
+
+    <!-- Panel Utama (Menampilkan Gabungan Huruf yang Diklik) -->
+    <main class="w-full max-w-4xl bg-white rounded-3xl shadow-xl border-4 border-sky-200 p-5 sm:p-8 mb-6 relative overflow-hidden">
+        <!-- Dekorasi Latar Belakang -->
+        <div class="absolute -top-10 -right-10 w-32 h-32 bg-yellow-200 rounded-full opacity-50 pointer-events-none"></div>
+        <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-pink-200 rounded-full opacity-50 pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col items-center justify-center gap-5">
+            <div class="inline-block px-4 py-1 bg-amber-100 text-amber-800 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider">
+                Hasil Gabungan Huruf
+            </div>
+
+            <!-- Layar Tampilan Teks Gabungan (Misal: BA) -->
+            <div id="word-board" class="w-full min-h-[120px] sm:min-h-[150px] bg-gradient-to-br from-sky-50 to-blue-50 border-4 border-dashed border-sky-300 rounded-3xl flex items-center justify-center p-4 shadow-inner overflow-x-auto">
+                <span id="combined-text" class="font-display text-5xl sm:text-7xl font-bold text-blue-700 tracking-widest text-center break-all transition-all">
+                    <span class="text-slate-400 text-2xl sm:text-3xl font-semibold tracking-normal">Klik huruf di bawah...</span>
+                </span>
+            </div>
+
+            <!-- Tombol Kontrol (Baca, Spasi, Hapus) -->
+            <div class="flex flex-wrap items-center justify-center gap-3 w-full">
+                <button onclick="speakCombinedText()" class="flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-white font-display font-bold px-6 py-3 rounded-2xl shadow-md transition transform active:scale-95 text-base sm:text-lg">
+                    <span>🔊</span> Baca Suara
+                </button>
+                <button onclick="addSpace()" class="flex items-center justify-center gap-2 bg-sky-500 hover:bg-sky-600 active:bg-sky-700 text-white font-display font-bold px-5 py-3 rounded-2xl shadow-md transition transform active:scale-95 text-base sm:text-lg">
+                    <span>␣</span> Spasi
+                </button>
+                <button onclick="deleteLastLetter()" class="flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-display font-bold px-5 py-3 rounded-2xl shadow-md transition transform active:scale-95 text-base sm:text-lg">
+                    <span>⌫</span> Hapus
+                </button>
+                <button onclick="clearAllText()" class="flex items-center justify-center gap-2 bg-rose-500 hover:bg-rose-600 active:bg-rose-700 text-white font-display font-bold px-5 py-3 rounded-2xl shadow-md transition transform active:scale-95 text-base sm:text-lg">
+                    <span>🗑️</span> Hapus Semua
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Notifikasi Status Suara (Jika browser tidak mendukung) -->
+    <div id="speech-warning" class="hidden w-full max-w-4xl bg-amber-100 border-l-4 border-amber-500 text-amber-800 p-3 rounded-xl mb-4 text-sm font-bold text-center">
+        Maaf, browser Anda tidak mendukung fitur suara otomatis. Gunakan Google Chrome atau Microsoft Edge untuk pengalaman terbaik.
+    </div>
+
+    <!-- Grid Tombol Abjad A - Z -->
+    <section class="w-full max-w-4xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-2">
+            <h3 class="font-display text-xl font-bold text-slate-700">Pilih Abjad (A - Z)</h3>
+            <label class="flex items-center gap-2 cursor-pointer bg-white/80 px-3 py-1.5 rounded-full shadow-sm border border-slate-200">
+                <input type="checkbox" id="auto-speak" checked class="w-4 h-4 accent-blue-600 rounded">
+                <span class="text-xs sm:text-sm font-bold text-slate-700">Bunyikan otomatis saat diklik</span>
+            </label>
+        </div>
+
+        <div id="alphabet-grid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-9 gap-3">
+            <!-- Kartu abjad akan dibuat otomatis melalui JavaScript -->
+        </div>
+    </section>
+
+    <footer class="mt-10 mb-4 text-center text-slate-500 text-sm font-bold">
+        Dibuat untuk membantu belajar membaca dengan gembira ✨
+    </footer>
+
+    <script>
+        // Data lengkap abjad A-Z dengan kata, suku kata, emoji, kalimat, dan warna ceria
+        const alphabetData = [
+            { letter: 'A', word: 'Apel', syllable: 'A - pel', emoji: '🍎', sentence: 'Ayah membeli buah apel yang manis.', color: 'bg-rose-400 border-rose-500 text-white' },
+            { letter: 'B', word: 'Bola', syllable: 'Bo - la', emoji: '⚽', sentence: 'Budi sedang bermain bola di lapangan.', color: 'bg-blue-400 border-blue-500 text-white' },
+            { letter: 'C', word: 'Cicak', syllable: 'Ci - cak', emoji: '🦎', sentence: 'Ada cicak sedang merayap di dinding.', color: 'bg-emerald-400 border-emerald-500 text-white' },
+            { letter: 'D', word: 'Domba', syllable: 'Dom - ba', emoji: '🐑', sentence: 'Bulu domba itu sangat tebal dan putih.', color: 'bg-amber-400 border-amber-500 text-white' },
+            { letter: 'E', word: 'Elang', syllable: 'E - lang', emoji: '🦅', sentence: 'Burung elang terbang sangat tinggi di langit.', color: 'bg-orange-400 border-orange-500 text-white' },
+            { letter: 'F', word: 'Foto', syllable: 'Fo - to', emoji: '📸', sentence: 'Kami berfoto bersama saat liburan keluarga.', color: 'bg-purple-400 border-purple-500 text-white' },
+            { letter: 'G', word: 'Gajah', syllable: 'Ga - jah', emoji: '🐘', sentence: 'Gajah adalah hewan darat yang sangat besar.', color: 'bg-sky-400 border-sky-500 text-white' },
+            { letter: 'H', word: 'Hujan', syllable: 'Hu - jan', emoji: '🌧️', sentence: 'Saat hujan turun, aku memakai payung.', color: 'bg-indigo-400 border-indigo-500 text-white' },
+            { letter: 'I', word: 'Ikan', syllable: 'I - kan', emoji: '🐟', sentence: 'Ikan hias itu berenang di dalam akuarium.', color: 'bg-cyan-400 border-cyan-500 text-white' },
+            { letter: 'J', word: 'Jeruk', syllable: 'Je - ruk', emoji: '🍊', sentence: 'Buah jeruk mengandung banyak vitamin C.', color: 'bg-orange-500 border-orange-600 text-white' },
+            { letter: 'K', word: 'Kucing', syllable: 'Ku - cing', emoji: '🐱', sentence: 'Kucing peliharaan Ani sangat lucu.', color: 'bg-pink-400 border-pink-500 text-white' },
+            { letter: 'L', word: 'Lampu', syllable: 'Lam - pu', emoji: '💡', sentence: 'Nyalakan lampu saat hari sudah mulai gelap.', color: 'bg-yellow-400 border-yellow-500 text-slate-800' },
+            { letter: 'M', word: 'Mangga', syllable: 'Mang - ga', emoji: '🥭', sentence: 'Buah mangga yang matang rasanya manis.', color: 'bg-green-400 border-green-500 text-white' },
+            { letter: 'N', word: 'Nanas', syllable: 'Na - nas', emoji: '🍍', sentence: 'Nanas memiliki kulit yang berduri.', color: 'bg-amber-500 border-amber-600 text-white' },
+            { letter: 'O', word: 'Obat', syllable: 'O - bat', emoji: '💊', sentence: 'Jika sakit, kita harus minum obat.', color: 'bg-red-400 border-red-500 text-white' },
+            { letter: 'P', word: 'Payung', syllable: 'Pa - yung', emoji: '☂️', sentence: 'Payung melindungi kita dari air hujan.', color: 'bg-violet-400 border-violet-500 text-white' },
+            { letter: 'Q', word: 'Quran', syllable: 'Qu - ran', emoji: '📖', sentence: 'Rani belajar membaca kitab suci Quran.', color: 'bg-teal-400 border-teal-500 text-white' },
+            { letter: 'R', word: 'Roda', syllable: 'Ro - da', emoji: '🛞', sentence: 'Sepeda motor memiliki dua buah roda.', color: 'bg-slate-500 border-slate-600 text-white' },
+            { letter: 'S', word: 'Susu', syllable: 'Su - su', emoji: '🥛', sentence: 'Setiap pagi aku minum segelas susu.', color: 'bg-sky-500 border-sky-600 text-white' },
+            { letter: 'T', word: 'Topi', syllable: 'To - pi', emoji: '🧢', sentence: 'Pakai topi agar tidak kepanasan.', color: 'bg-blue-500 border-blue-600 text-white' },
+            { letter: 'U', word: 'Ular', syllable: 'U - lar', emoji: '🐍', sentence: 'Ular tidak mempunyai kaki.', color: 'bg-lime-500 border-lime-600 text-white' },
+            { letter: 'V', word: 'Vas', syllable: 'Vas', emoji: '🏺', sentence: 'Bunga mawar ditaruh di dalam vas.', color: 'bg-fuchsia-400 border-fuchsia-500 text-white' },
+            { letter: 'W', word: 'Wortel', syllable: 'Wor - tel', emoji: '🥕', sentence: 'Kelinci sangat suka makan wortel.', color: 'bg-orange-400 border-orange-500 text-white' },
+            { letter: 'X', word: 'Xilofon', syllable: 'Xi - lo - fon', emoji: '🎹', sentence: 'Adik bermain alat musik xilofon.', color: 'bg-indigo-500 border-indigo-600 text-white' },
+            { letter: 'Y', word: 'Yoyo', syllable: 'Yo - yo', emoji: '🪀', sentence: 'Doni pandai bermain yoyo.', color: 'bg-rose-500 border-rose-600 text-white' },
+            { letter: 'Z', word: 'Zebra', syllable: 'Ze - bra', emoji: '🦓', sentence: 'Zebra memiliki warna bulu hitam putih.', color: 'bg-emerald-500 border-emerald-600 text-white' }
+        ];
+
+        let combinedWord = '';
+
+        // Cek ketersediaan fitur Text-to-Speech (Suara)
+        const isSpeechSupported = 'speechSynthesis' in window;
+        let availableVoices = [];
+
+        if (!isSpeechSupported) {
+            document.getElementById('speech-warning').classList.remove('hidden');
+        } else {
+            // Muat daftar suara secara asinkron (penting untuk Chrome/Android/iOS)
+            function loadVoices() {
+                availableVoices = window.speechSynthesis.getVoices();
+            }
+            loadVoices();
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = loadVoices;
+            }
+        }
+
+        // Fungsi untuk mengeluarkan suara menggunakan Web Speech API dalam Bahasa Indonesia
+        function speakText(text) {
+            if (!isSpeechSupported || !text.trim()) return;
+            
+            // Hentikan suara sebelumnya agar tidak bertumpuk
+            window.speechSynthesis.cancel();
+
+            // Ubah ke huruf kecil saat dibaca agar TTS melafalkannya sebagai kata/suku kata (misal "ba"), bukan mengeja per huruf kapital
+            const utterance = new SpeechSynthesisUtterance(text.toLowerCase());
+            utterance.lang = 'id-ID'; // Bahasa Indonesia
+            utterance.rate = 0.85;    // Sedikit diperlambat agar jelas untuk anak kelas 2 SD
+            utterance.pitch = 1.05;   // Nada sedikit ceria
+
+            // Pastikan daftar suara sudah terisi
+            if (availableVoices.length === 0) {
+                availableVoices = window.speechSynthesis.getVoices();
+            }
+
+            // Prioritaskan suara Bahasa Indonesia (id-ID atau yang mengandung 'id' / 'Indonesia')
+            const idVoice = availableVoices.find(v => v.lang === 'id-ID' || v.lang === 'id_ID') ||
+                            availableVoices.find(v => v.lang.toLowerCase().startsWith('id')) ||
+                            availableVoices.find(v => v.name.toLowerCase().includes('indonesia'));
+            
+            if (idVoice) {
+                utterance.voice = idVoice;
+                utterance.lang = idVoice.lang;
+            }
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Memperbarui tampilan teks gabungan di layar
+        function updateDisplay() {
+            const textEl = document.getElementById('combined-text');
+            if (combinedWord.length === 0) {
+                textEl.innerHTML = '<span class="text-slate-400 text-2xl sm:text-3xl font-semibold tracking-normal">Klik huruf di bawah...</span>';
+            } else {
+                // Menampilkan spasi dengan jelas
+                textEl.textContent = combinedWord.replace(/ /g, '\u00A0');
+            }
+
+            // Animasi pop saat huruf berubah
+            textEl.classList.remove('animate-pop');
+            void textEl.offsetWidth; // trigger reflow
+            textEl.classList.add('animate-pop');
+        }
+
+        // Membaca teks gabungan saat ini
+        function speakCombinedText() {
+            if (combinedWord.trim().length === 0) return;
+            speakText(combinedWord);
+        }
+
+        // Menambahkan huruf ke gabungan kata dan memutar suaranya
+        function appendLetter(item, btnElement) {
+            combinedWord += item.letter;
+            updateDisplay();
+
+            // Efek tombol ditekan singkat
+            if (btnElement) {
+                btnElement.classList.add('ring-4', 'ring-blue-300', 'scale-95');
+                setTimeout(() => {
+                    btnElement.classList.remove('ring-4', 'ring-blue-300', 'scale-95');
+                }, 200);
+            }
+
+            // Putar suara gabungan jika opsi otomatis aktif
+            const autoSpeak = document.getElementById('auto-speak').checked;
+            if (autoSpeak) {
+                speakCombinedText();
+            }
+        }
+
+        // Menambahkan spasi antar kata
+        function addSpace() {
+            if (combinedWord.length > 0 && !combinedWord.endsWith(' ')) {
+                combinedWord += ' ';
+                updateDisplay();
+            }
+        }
+
+        // Menghapus 1 huruf terakhir
+        function deleteLastLetter() {
+            if (combinedWord.length === 0) return;
+            combinedWord = combinedWord.slice(0, -1);
+            updateDisplay();
+        }
+
+        // Menghapus semua huruf
+        function clearAllText() {
+            combinedWord = '';
+            window.speechSynthesis.cancel();
+            updateDisplay();
+        }
+
+        // Membuat grid tombol A-Z
+        function renderAlphabetGrid() {
+            const grid = document.getElementById('alphabet-grid');
+            grid.innerHTML = '';
+
+            alphabetData.forEach((item) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = `letter-card ${item.color} border-b-4 rounded-2xl p-3 sm:p-4 flex flex-col items-center justify-center cursor-pointer focus:outline-none`;
+
+                button.innerHTML = `
+                    <span class="font-display text-3xl sm:text-4xl font-bold leading-none">${item.letter}</span>
+                    <span class="text-xs font-bold opacity-80 mt-1">${item.letter.toLowerCase()}</span>
+                `;
+
+                button.addEventListener('click', () => appendLetter(item, button));
+                grid.appendChild(button);
+            });
+        }
+
+        // Inisialisasi aplikasi saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            renderAlphabetGrid();
+            // Pancing pemuatan daftar suara di beberapa browser
+            if (isSpeechSupported) {
+                window.speechSynthesis.getVoices();
+            }
+        });
+    </script>
+</body>
+</html>
